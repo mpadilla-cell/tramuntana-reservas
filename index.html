@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tramuntana · Espacios</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #F5F0EB; --navy: #002855; --navy-light: #0a3d6e;
+      --white: #ffffff; --gray-50: #f9f8f6; --gray-100: #ede8e1;
+      --gray-300: #c5bdb3; --gray-500: #8a8078; --gray-700: #4a4540;
+      --reunion-bg: #e8eef5; --reunion-accent: #002855;
+      --terraza-bg: #edf5ee; --terraza-accent: #2d6a4f;
+      --danger: #c0392b; --danger-light: #fdf0ef;
+      --radius: 4px; --radius-lg: 8px;
+    }
+    html { font-size: 16px; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--gray-700); min-height: 100vh; }
+
+    /* HEADER */
+    header { background: var(--navy); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 0.12em; color: var(--cream); }
+    .logo span { color: var(--gray-300); font-size: 0.85rem; font-family: 'Space Mono', monospace; letter-spacing: 0.08em; margin-left: 1rem; }
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+    .view-tabs { display: flex; gap: 0.25rem; }
+    .view-tab { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); padding: 0.3rem 0.75rem; border-radius: var(--radius); cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 500; transition: all 0.15s; }
+    .view-tab.active { background: rgba(255,255,255,0.15); color: var(--cream); border-color: rgba(255,255,255,0.4); }
+    .view-tab:hover:not(.active) { background: rgba(255,255,255,0.08); color: var(--cream); }
+    .nav-row { display: flex; align-items: center; gap: 0.5rem; }
+    .nav-row button { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: var(--cream); width: 32px; height: 32px; border-radius: var(--radius); cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .nav-row button:hover { background: rgba(255,255,255,0.1); }
+    .nav-label { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--gray-300); min-width: 180px; text-align: center; letter-spacing: 0.05em; }
+    .btn-reserve { background: var(--cream); color: var(--navy); border: none; padding: 0.5rem 1.25rem; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.85rem; border-radius: var(--radius); cursor: pointer; transition: opacity 0.15s; white-space: nowrap; }
+    .btn-reserve:hover { opacity: 0.85; }
+
+    /* MAIN */
+    main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* WEEK / DAY VIEW */
+    .spaces-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .space-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--gray-100); }
+    .space-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 0.08em; color: var(--navy); }
+    .day-section { margin-bottom: 1rem; }
+    .day-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-500); padding: 0.4rem 0.6rem; background: var(--gray-100); border-radius: var(--radius); margin-bottom: 0.5rem; }
+    .day-label.today { background: var(--navy); color: var(--cream); }
+    .day-slots { min-height: 48px; display: flex; flex-direction: column; gap: 0.35rem; }
+    .empty-day { font-size: 0.78rem; color: var(--gray-300); font-family: 'Space Mono', monospace; padding: 0.6rem; letter-spacing: 0.03em; }
+    .reservation-card { border-radius: var(--radius); padding: 0.6rem 0.75rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; border-left: 3px solid transparent; }
+    .reservation-card.reunion { background: var(--reunion-bg); border-left-color: var(--reunion-accent); }
+    .reservation-card.terraza { background: var(--terraza-bg); border-left-color: var(--terraza-accent); }
+    .res-info { flex: 1; min-width: 0; }
+    .res-time { font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--navy); letter-spacing: 0.04em; }
+    .res-name { font-size: 0.85rem; font-weight: 600; color: var(--gray-700); margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res-motivo { font-size: 0.75rem; color: var(--gray-500); margin-top: 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-cancel-res { background: transparent; border: none; color: var(--gray-300); cursor: pointer; font-size: 1rem; padding: 0.1rem; line-height: 1; border-radius: var(--radius); flex-shrink: 0; transition: color 0.15s, background 0.15s; }
+    .btn-cancel-res:hover { color: var(--danger); background: var(--danger-light); }
+
+    /* MONTH VIEW */
+    .month-view { width: 100%; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .month-dow { font-family: 'Space Mono', monospace; font-size: 0.65rem; text-align: center; padding: 0.5rem 0; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.08em; }
+    .month-cell { background: var(--white); border-radius: var(--radius); min-height: 90px; padding: 0.4rem; cursor: pointer; transition: background 0.1s; border: 1.5px solid transparent; }
+    .month-cell:hover { background: var(--gray-50); border-color: var(--gray-100); }
+    .month-cell.other-month { background: transparent; }
+    .month-cell.other-month .month-day-num { color: var(--gray-300); }
+    .month-cell.today-cell { border-color: var(--navy); }
+    .month-day-num { font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--gray-700); margin-bottom: 0.3rem; }
+    .month-cell.today-cell .month-day-num { color: var(--navy); }
+    .month-chip { font-size: 0.65rem; border-radius: 2px; padding: 0.1rem 0.3rem; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+    .month-chip.reunion { background: var(--reunion-bg); color: var(--reunion-accent); }
+    .month-chip.terraza { background: var(--terraza-bg); color: var(--terraza-accent); }
+    .month-more { font-size: 0.62rem; color: var(--gray-500); font-family: 'Space Mono', monospace; }
+    .month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .month-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.1em; color: var(--navy); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: var(--white); border-radius: var(--radius-lg); padding: 2rem; width: 100%; max-width: 440px; transform: translateY(16px); transition: transform 0.2s; box-shadow: 0 20px 60px rgba(0,40,85,0.18); }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 0.08em; color: var(--navy); margin-bottom: 0.25rem; }
+    .modal-subtitle { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--gray-500); margin-bottom: 1.5rem; letter-spacing: 0.04em; }
+    .form-row { margin-bottom: 1.1rem; }
+    .form-row label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--gray-700); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .form-row select, .form-row input { width: 100%; padding: 0.6rem 0.75rem; border: 1.5px solid var(--gray-100); border-radius: var(--radius); font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--gray-700); background: var(--gray-50); transition: border-color 0.15s; outline: none; }
+    .form-row select:focus, .form-row input:focus { border-color: var(--navy); }
+    .motivo-other { margin-top: 0.5rem; display: none; }
+    .motivo-other input { width: 100%; padding: 0.6rem 0.75rem; border: 1.5px solid var(--gray-100); border-radius: var(--radius); font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--gray-700); background: var(--gray-50); transition: border-color 0.15s; outline: none; }
+    .motivo-other input:focus { border-color: var(--navy); }
+    .form-row-double { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.1rem; }
+    .form-row-double label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--gray-700); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .form-row-double select { width: 100%; padding: 0.6rem 0.75rem; border: 1.5px solid var(--gray-100); border-radius: var(--radius); font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--gray-700); background: var(--gray-50); transition: border-color 0.15s; outline: none; }
+    .form-row-double select:focus { border-color: var(--navy); }
+    .form-row-double input { width: 100%; padding: 0.6rem 0.75rem; border: 1.5px solid var(--gray-100); border-radius: var(--radius); font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--gray-700); background: var(--gray-50); transition: border-color 0.15s; outline: none; }
+    .form-row-double input:focus { border-color: var(--navy); }
+    .form-error { font-size: 0.78rem; color: var(--danger); margin-top: -0.6rem; margin-bottom: 0.75rem; font-family: 'Space Mono', monospace; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .btn-primary { flex: 1; background: var(--navy); color: var(--cream); border: none; padding: 0.7rem 1rem; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem; border-radius: var(--radius); cursor: pointer; transition: background 0.15s; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: transparent; border: 1.5px solid var(--gray-100); color: var(--gray-500); padding: 0.7rem 1rem; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.9rem; border-radius: var(--radius); cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+    .btn-secondary:hover { border-color: var(--gray-300); color: var(--gray-700); }
+    .cancel-modal { max-width: 360px; }
+    .cancel-modal .modal-title { color: var(--danger); }
+    .cancel-info { background: var(--danger-light); border-radius: var(--radius); padding: 0.75rem 1rem; font-size: 0.85rem; color: var(--gray-700); margin-bottom: 0.75rem; line-height: 1.5; }
+
+    /* DAY DETAIL MODAL */
+    .day-detail-modal { max-width: 520px; }
+    .day-detail-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 400px; overflow-y: auto; }
+    .day-detail-empty { font-family: 'Space Mono', monospace; font-size: 0.8rem; color: var(--gray-300); padding: 1rem 0; text-align: center; }
+    .day-detail-space-label { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.08em; color: var(--gray-500); margin-top: 0.75rem; margin-bottom: 0.25rem; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--navy); color: var(--cream); padding: 0.75rem 1.5rem; border-radius: 100px; font-size: 0.85rem; font-weight: 500; z-index: 300; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); white-space: nowrap; font-family: 'Space Mono', monospace; letter-spacing: 0.03em; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--danger); }
+
+    /* LOADING */
+    .loading-overlay { position: fixed; inset: 0; background: var(--cream); z-index: 500; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; transition: opacity 0.3s; }
+    .loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loading-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 0.15em; color: var(--navy); }
+    .loading-dots { display: flex; gap: 0.4rem; }
+    .loading-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--navy); animation: dot-bounce 1.2s infinite ease-in-out; }
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dot-bounce { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1.1); } }
+
+    @media (max-width: 700px) {
+      .spaces-grid { grid-template-columns: 1fr; }
+      header { padding: 0 1rem; flex-wrap: wrap; height: auto; padding: 0.75rem 1rem; gap: 0.5rem; }
+      .logo span { display: none; }
+      main { padding: 1.25rem 1rem; }
+      .view-tabs { order: 3; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-logo">TRAMUNTANA</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">TRAMUNTANA <span>· ESPACIOS</span></div>
+  <div class="header-right">
+    <div class="view-tabs">
+      <button class="view-tab" id="tab-dia">Día</button>
+      <button class="view-tab active" id="tab-semana">Semana</button>
+      <button class="view-tab" id="tab-mes">Mes</button>
+    </div>
+    <div class="nav-row">
+      <button id="prevBtn">&#8592;</button>
+      <div class="nav-label" id="navLabel">—</div>
+      <button id="nextBtn">&#8594;</button>
+    </div>
+    <button class="btn-reserve" id="openReserveBtn">+ Reservar</button>
+  </div>
+</header>
+
+<main id="mainContent"></main>
+
+<!-- RESERVE MODAL -->
+<div class="modal-overlay" id="reserveModal">
+  <div class="modal">
+    <div class="modal-title">Nueva Reserva</div>
+    <div class="modal-subtitle">TRAMUNTANA · ESPACIOS</div>
+    <div class="form-row">
+      <label>Espacio</label>
+      <select id="f-espacio">
+        <option value="reunion">Cuarto de Reunión</option>
+        <option value="terraza">La Terraza</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Tu nombre</label>
+      <input type="text" id="f-nombre" placeholder="Ej. Ana Martínez" autocomplete="off" />
+    </div>
+    <div class="form-row">
+      <label>Motivo</label>
+      <select id="f-motivo">
+        <option value="">Selecciona un motivo…</option>
+        <option value="Discovery call">Discovery call</option>
+        <option value="Reunión con cliente">Reunión con cliente</option>
+        <option value="Llamada importante">Llamada importante</option>
+        <option value="Videollamada">Videollamada</option>
+        <option value="Presentación a cliente">Presentación a cliente</option>
+        <option value="Trabajo en equipo">Trabajo en equipo</option>
+        <option value="Capacitación">Capacitación</option>
+        <option value="Otro">Otro…</option>
+      </select>
+      <div class="motivo-other" id="motivoOtherWrap">
+        <input type="text" id="f-motivo-otro" placeholder="Describe el motivo…" autocomplete="off" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Fecha</label>
+      <input type="date" id="f-fecha" />
+    </div>
+    <div class="form-row-double">
+      <div>
+        <label>Hora inicio</label>
+        <select id="f-inicio"></select>
+      </div>
+      <div>
+        <label>Hora fin</label>
+        <select id="f-fin"></select>
+      </div>
+    </div>
+    <div class="form-error" id="formError" style="display:none"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelReserveBtn">Cancelar</button>
+      <button class="btn-primary" id="submitReserveBtn">Confirmar reserva</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL MODAL -->
+<div class="modal-overlay" id="cancelModal">
+  <div class="modal cancel-modal">
+    <div class="modal-title">Cancelar Reserva</div>
+    <div class="cancel-info" id="cancelInfo"></div>
+    <div class="form-row">
+      <label>Confirma tu nombre para cancelar</label>
+      <input type="text" id="cancelNameInput" placeholder="Escribe tu nombre…" />
+    </div>
+    <div class="form-error" id="cancelError" style="display:none"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="closeCancelBtn">Volver</button>
+      <button class="btn-primary" id="confirmCancelBtn" style="background:#c0392b">Sí, cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY DETAIL MODAL -->
+<div class="modal-overlay" id="dayDetailModal">
+  <div class="modal day-detail-modal">
+    <div class="modal-title" id="dayDetailTitle">—</div>
+    <div class="modal-subtitle">RESERVAS DEL DÍA</div>
+    <div class="day-detail-list" id="dayDetailList"></div>
+    <div class="modal-actions" style="margin-top:1.5rem">
+      <button class="btn-secondary" id="closeDayDetailBtn">Cerrar</button>
+      <button class="btn-primary" id="reserveFromDayBtn">+ Reservar este día</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://nfcypesfanpzozawbqpl.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5mY3lwZXNmYW5wem96YXdicXBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwMDgwMDIsImV4cCI6MjA5NjU4NDAwMn0.CuGTIYNFgTv4oIq9UlfAqiW0KJbZ2Y52Xt9J3B4ABDM';
+
+  // ── CORREOS DE TRAMUNTANA ──────────────────────────────────────────
+  // Agrega aquí los correos de todos los integrantes del equipo
+  const TEAM_EMAILS = [
+    // 'ana@tramuntana.com.mx',
+    // 'carlos@tramuntana.com.mx',
+    // 'florine@tramuntana.com.mx',
+    // Agrega todos los correos aquí, uno por línea
+  ];
+  // ──────────────────────────────────────────────────────────────────
+
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentView = 'semana'; // 'dia' | 'semana' | 'mes'
+  let currentDate = new Date();
+  currentDate.setHours(0,0,0,0);
+  let allReservations = [];
+  let cancelTarget = null;
+  let dayDetailDate = null;
+
+  // ── HELPERS ──
+  function isoDate(d) { return d.toISOString().split('T')[0]; }
+  function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function getMonday(d) {
+    const dt = new Date(d); const day = dt.getDay();
+    const diff = dt.getDate() - day + (day === 0 ? -6 : 1);
+    dt.setDate(diff); dt.setHours(0,0,0,0); return dt;
+  }
+  function getFirstOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+  function isToday(d) { return isoDate(d) === isoDate(new Date()); }
+  function fmtShort(d) { return d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function fmtDay(d) { return d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  function fmtMonth(d) { return d.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }); }
+  function fmtWeek(start) {
+    const end = addDays(start, 6);
+    const o = { day: 'numeric', month: 'short' };
+    return `${start.toLocaleDateString('es-MX', o)} – ${end.toLocaleDateString('es-MX', o)}`;
+  }
+
+  function showToast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast' + (error ? ' error' : '');
+    void t.offsetWidth; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ── TIME SELECTS ──
+  function populateTimeSelects() {
+    const slots = [];
+    for (let h = 7; h <= 21; h++) { slots.push(`${String(h).padStart(2,'0')}:00`); slots.push(`${String(h).padStart(2,'0')}:30`); }
+    slots.push('22:00');
+    ['f-inicio','f-fin'].forEach(id => {
+      const sel = document.getElementById(id); sel.innerHTML = '';
+      slots.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+    });
+    document.getElementById('f-inicio').value = '09:00';
+    document.getElementById('f-fin').value = '10:00';
+  }
+
+  // ── FETCH ──
+  async function fetchReservations() {
+    let start, end;
+    if (currentView === 'dia') { start = end = isoDate(currentDate); }
+    else if (currentView === 'semana') { const m = getMonday(currentDate); start = isoDate(m); end = isoDate(addDays(m, 6)); }
+    else { const fm = getFirstOfMonth(currentDate); start = isoDate(fm); end = isoDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0)); }
+
+    const { data, error } = await sb.from('reservaciones').select('*').gte('fecha', start).lte('fecha', end).order('fecha').order('hora_inicio');
+    if (error) { showToast('Error cargando reservas', true); return; }
+    allReservations = data || [];
+    render();
+  }
+
+  // ── RENDER DISPATCH ──
+  function render() {
+    updateNav();
+    if (currentView === 'dia') renderDay();
+    else if (currentView === 'semana') renderWeek();
+    else renderMonth();
+  }
+
+  function updateNav() {
+    const lbl = document.getElementById('navLabel');
+    if (currentView === 'dia') lbl.textContent = fmtDay(currentDate).toUpperCase();
+    else if (currentView === 'semana') lbl.textContent = fmtWeek(getMonday(currentDate)).toUpperCase();
+    else lbl.textContent = fmtMonth(currentDate).toUpperCase();
+  }
+
+  // ── RENDER WEEK ──
+  function renderWeek() {
+    const main = document.getElementById('mainContent');
+    main.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'spaces-grid';
+
+    ['reunion','terraza'].forEach(space => {
+      const col = document.createElement('div');
+      col.className = 'space-column';
+      const header = document.createElement('div');
+      header.className = 'space-header';
+      header.innerHTML = `<div class="space-name">${space === 'reunion' ? 'Cuarto de Reunión' : 'La Terraza'}</div>`;
+      col.appendChild(header);
+
+      const monday = getMonday(currentDate);
+      for (let i = 0; i < 7; i++) {
+        const day = addDays(monday, i);
+        const dateStr = isoDate(day);
+        const dayRes = allReservations.filter(r => r.fecha === dateStr && r.espacio === space);
+        const section = document.createElement('div'); section.className = 'day-section';
+        const label = document.createElement('div');
+        label.className = 'day-label' + (isToday(day) ? ' today' : '');
+        label.textContent = fmtShort(day).toUpperCase();
+        section.appendChild(label);
+        const slots = document.createElement('div'); slots.className = 'day-slots';
+        if (dayRes.length === 0) {
+          const e = document.createElement('div'); e.className = 'empty-day'; e.textContent = 'Sin reservas'; slots.appendChild(e);
+        } else {
+          dayRes.forEach(r => slots.appendChild(makeCard(r)));
+        }
+        section.appendChild(slots);
+        col.appendChild(section);
+      }
+      grid.appendChild(col);
+    });
+    main.appendChild(grid);
+  }
+
+  // ── RENDER DAY ──
+  function renderDay() {
+    const main = document.getElementById('mainContent');
+    main.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'spaces-grid';
+    const dateStr = isoDate(currentDate);
+
+    ['reunion','terraza'].forEach(space => {
+      const col = document.createElement('div'); col.className = 'space-column';
+      const header = document.createElement('div'); header.className = 'space-header';
+      header.innerHTML = `<div class="space-name">${space === 'reunion' ? 'Cuarto de Reunión' : 'La Terraza'}</div>`;
+      col.appendChild(header);
+      const dayRes = allReservations.filter(r => r.fecha === dateStr && r.espacio === space);
+      const slots = document.createElement('div'); slots.className = 'day-slots'; slots.style.minHeight = '120px';
+      if (dayRes.length === 0) {
+        const e = document.createElement('div'); e.className = 'empty-day'; e.textContent = 'Sin reservas hoy'; slots.appendChild(e);
+      } else {
+        dayRes.forEach(r => slots.appendChild(makeCard(r)));
+      }
+      col.appendChild(slots);
+      grid.appendChild(col);
+    });
+    main.appendChild(grid);
+  }
+
+  // ── RENDER MONTH ──
+  function renderMonth() {
+    const main = document.getElementById('mainContent');
+    main.innerHTML = '';
+    const wrap = document.createElement('div'); wrap.className = 'month-view';
+    const grid = document.createElement('div'); grid.className = 'month-grid';
+    const DAYS = ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+    DAYS.forEach(d => { const cell = document.createElement('div'); cell.className = 'month-dow'; cell.textContent = d; grid.appendChild(cell); });
+
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    let startDow = firstDay.getDay(); if (startDow === 0) startDow = 7; startDow--;
+
+    for (let i = 0; i < startDow; i++) {
+      const blank = new Date(year, month, 1 - (startDow - i));
+      grid.appendChild(makeMonthCell(blank, true));
+    }
+    for (let d = 1; d <= lastDay.getDate(); d++) {
+      grid.appendChild(makeMonthCell(new Date(year, month, d), false));
+    }
+    const remaining = (7 - ((startDow + lastDay.getDate()) % 7)) % 7;
+    for (let i = 1; i <= remaining; i++) {
+      grid.appendChild(makeMonthCell(new Date(year, month + 1, i), true));
+    }
+    wrap.appendChild(grid);
+    main.appendChild(wrap);
+  }
+
+  function makeMonthCell(day, otherMonth) {
+    const cell = document.createElement('div');
+    cell.className = 'month-cell' + (otherMonth ? ' other-month' : '') + (isToday(day) ? ' today-cell' : '');
+    const dateStr = isoDate(day);
+    const dayRes = allReservations.filter(r => r.fecha === dateStr);
+    const num = document.createElement('div'); num.className = 'month-day-num'; num.textContent = day.getDate();
+    cell.appendChild(num);
+    const show = dayRes.slice(0, 3);
+    show.forEach(r => {
+      const chip = document.createElement('div');
+      chip.className = `month-chip ${r.espacio}`;
+      chip.textContent = `${r.hora_inicio} ${r.nombre}`;
+      cell.appendChild(chip);
+    });
+    if (dayRes.length > 3) {
+      const more = document.createElement('div'); more.className = 'month-more'; more.textContent = `+${dayRes.length - 3} más`;
+      cell.appendChild(more);
+    }
+    cell.addEventListener('click', () => openDayDetail(day));
+    return cell;
+  }
+
+  function makeCard(r) {
+    const card = document.createElement('div'); card.className = `reservation-card ${r.espacio}`;
+    const cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-cancel-res'; cancelBtn.title = 'Cancelar'; cancelBtn.innerHTML = '✕';
+    cancelBtn.addEventListener('click', () => openCancelModal(r));
+    card.innerHTML = `<div class="res-info"><div class="res-time">${r.hora_inicio} – ${r.hora_fin}</div><div class="res-name">${r.nombre}</div><div class="res-motivo">${r.motivo}</div></div>`;
+    card.appendChild(cancelBtn);
+    return card;
+  }
+
+  // ── DAY DETAIL MODAL ──
+  function openDayDetail(day) {
+    dayDetailDate = day;
+    const dateStr = isoDate(day);
+    document.getElementById('dayDetailTitle').textContent = fmtDay(day).toUpperCase();
+    const list = document.getElementById('dayDetailList');
+    list.innerHTML = '';
+    const dayRes = allReservations.filter(r => r.fecha === dateStr);
+    if (dayRes.length === 0) {
+      list.innerHTML = '<div class="day-detail-empty">Sin reservas este día</div>';
+    } else {
+      ['reunion','terraza'].forEach(space => {
+        const spaceRes = dayRes.filter(r => r.espacio === space);
+        if (spaceRes.length === 0) return;
+        const lbl = document.createElement('div'); lbl.className = 'day-detail-space-label';
+        lbl.textContent = space === 'reunion' ? 'Cuarto de Reunión' : 'La Terraza';
+        list.appendChild(lbl);
+        spaceRes.forEach(r => list.appendChild(makeCard(r)));
+      });
+    }
+    document.getElementById('dayDetailModal').classList.add('open');
+  }
+
+  document.getElementById('closeDayDetailBtn').addEventListener('click', () => {
+    document.getElementById('dayDetailModal').classList.remove('open');
+  });
+  document.getElementById('reserveFromDayBtn').addEventListener('click', () => {
+    document.getElementById('dayDetailModal').classList.remove('open');
+    if (dayDetailDate) document.getElementById('f-fecha').value = isoDate(dayDetailDate);
+    openReserveModal();
+  });
+  document.getElementById('dayDetailModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) document.getElementById('dayDetailModal').classList.remove('open');
+  });
+
+  // ── RESERVE MODAL ──
+  function openReserveModal() {
+    if (!document.getElementById('f-fecha').value) document.getElementById('f-fecha').value = isoDate(new Date());
+    document.getElementById('f-fecha').min = isoDate(new Date());
+    document.getElementById('f-nombre').value = '';
+    document.getElementById('f-motivo').value = '';
+    document.getElementById('f-motivo-otro').value = '';
+    document.getElementById('motivoOtherWrap').style.display = 'none';
+    document.getElementById('formError').style.display = 'none';
+    document.getElementById('reserveModal').classList.add('open');
+    setTimeout(() => document.getElementById('f-nombre').focus(), 200);
+  }
+  function closeReserveModal() { document.getElementById('reserveModal').classList.remove('open'); }
+
+  document.getElementById('f-motivo').addEventListener('change', function() {
+    document.getElementById('motivoOtherWrap').style.display = this.value === 'Otro' ? 'block' : 'none';
+    if (this.value === 'Otro') setTimeout(() => document.getElementById('f-motivo-otro').focus(), 50);
+  });
+
+  async function submitReserve() {
+    const espacio = document.getElementById('f-espacio').value;
+    const nombre = document.getElementById('f-nombre').value.trim();
+    const motivoSel = document.getElementById('f-motivo').value;
+    const motivoOtro = document.getElementById('f-motivo-otro').value.trim();
+    const motivo = motivoSel === 'Otro' ? motivoOtro : motivoSel;
+    const fecha = document.getElementById('f-fecha').value;
+    const inicio = document.getElementById('f-inicio').value;
+    const fin = document.getElementById('f-fin').value;
+    const errEl = document.getElementById('formError');
+    errEl.style.display = 'none';
+
+    if (!nombre) { errEl.textContent = 'Escribe tu nombre.'; errEl.style.display = 'block'; return; }
+    if (!motivo) { errEl.textContent = motivoSel === 'Otro' ? 'Describe el motivo.' : 'Selecciona un motivo.'; errEl.style.display = 'block'; return; }
+    if (!fecha) { errEl.textContent = 'Selecciona una fecha.'; errEl.style.display = 'block'; return; }
+    if (inicio >= fin) { errEl.textContent = 'La hora fin debe ser después del inicio.'; errEl.style.display = 'block'; return; }
+
+    const { data: overlaps } = await sb.from('reservaciones').select('id').eq('espacio', espacio).eq('fecha', fecha).lt('hora_inicio', fin).gt('hora_fin', inicio);
+    if (overlaps && overlaps.length > 0) { errEl.textContent = 'Ese horario ya está ocupado. Elige otro.'; errEl.style.display = 'block'; return; }
+
+    const btn = document.getElementById('submitReserveBtn');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    const { error } = await sb.from('reservaciones').insert({ espacio, nombre, motivo, fecha, hora_inicio: inicio, hora_fin: fin });
+    btn.disabled = false; btn.textContent = 'Confirmar reserva';
+    if (error) { showToast('Error al guardar. Intenta de nuevo.', true); return; }
+
+    closeReserveModal();
+    showToast('✓ Reserva confirmada');
+
+    // Enviar correo de notificación
+    if (TEAM_EMAILS.length > 0) {
+      const espNombre = espacio === 'reunion' ? 'Cuarto de Reunión' : 'La Terraza';
+      await sendNotificationEmail({ nombre, espNombre, fecha, inicio, fin, motivo });
+    }
+
+    currentDate = new Date(fecha + 'T12:00:00');
+    await fetchReservations();
+  }
+
+  // ── EMAIL VIA GMAIL (configurar después) ──
+  async function sendNotificationEmail({ nombre, espNombre, fecha, inicio, fin, motivo }) {
+    // Para activar los correos, necesitas conectar un servicio de email.
+    // Opciones recomendadas:
+    // 1. Supabase Edge Functions + Resend (gratis hasta 3,000/mes)
+    // 2. EmailJS (fácil, no requiere servidor)
+    // Cuando estés lista para configurarlo, dile a Claude:
+    // "Quiero activar los correos de notificación con EmailJS" o "con Resend"
+    console.log('📧 Notificación pendiente de configurar para:', TEAM_EMAILS);
+    console.log('Reserva:', { nombre, espNombre, fecha, inicio, fin, motivo });
+  }
+
+  // ── CANCEL MODAL ──
+  function openCancelModal(r) {
+    cancelTarget = r;
+    const espNombre = r.espacio === 'reunion' ? 'Cuarto de Reunión' : 'La Terraza';
+    document.getElementById('cancelInfo').innerHTML = `<strong>${r.nombre}</strong> · ${espNombre}<br>${r.fecha} · ${r.hora_inicio} – ${r.hora_fin}<br><em>${r.motivo}</em>`;
+    document.getElementById('cancelNameInput').value = '';
+    document.getElementById('cancelError').style.display = 'none';
+    document.getElementById('cancelModal').classList.add('open');
+    setTimeout(() => document.getElementById('cancelNameInput').focus(), 200);
+  }
+  function closeCancelModal() { document.getElementById('cancelModal').classList.remove('open'); cancelTarget = null; }
+
+  async function confirmCancel() {
+    if (!cancelTarget) return;
+    const input = document.getElementById('cancelNameInput').value.trim().toLowerCase();
+    const errEl = document.getElementById('cancelError');
+    if (input !== cancelTarget.nombre.trim().toLowerCase()) { errEl.textContent = 'El nombre no coincide.'; errEl.style.display = 'block'; return; }
+    const { error } = await sb.from('reservaciones').delete().eq('id', cancelTarget.id);
+    if (error) { showToast('Error al cancelar.', true); return; }
+    closeCancelModal();
+    document.getElementById('dayDetailModal').classList.remove('open');
+    showToast('Reserva cancelada');
+    await fetchReservations();
+  }
+
+  // ── NAV ──
+  function navigate(dir) {
+    if (currentView === 'dia') currentDate = addDays(currentDate, dir);
+    else if (currentView === 'semana') currentDate = addDays(currentDate, dir * 7);
+    else currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + dir, 1);
+    fetchReservations();
+  }
+
+  // ── TABS ──
+  ['dia','semana','mes'].forEach(v => {
+    document.getElementById(`tab-${v}`).addEventListener('click', () => {
+      currentView = v;
+      ['dia','semana','mes'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('active', t === v));
+      fetchReservations();
+    });
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => navigate(-1));
+  document.getElementById('nextBtn').addEventListener('click', () => navigate(1));
+  document.getElementById('openReserveBtn').addEventListener('click', () => { document.getElementById('f-fecha').value = ''; openReserveModal(); });
+  document.getElementById('cancelReserveBtn').addEventListener('click', closeReserveModal);
+  document.getElementById('submitReserveBtn').addEventListener('click', submitReserve);
+  document.getElementById('closeCancelBtn').addEventListener('click', closeCancelModal);
+  document.getElementById('confirmCancelBtn').addEventListener('click', confirmCancel);
+  document.getElementById('reserveModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeReserveModal(); });
+  document.getElementById('cancelModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeCancelModal(); });
+
+  // ── INIT ──
+  populateTimeSelects();
+  await fetchReservations();
+  document.getElementById('loadingOverlay').classList.add('hidden');
+</script>
+</body>
+</html>
